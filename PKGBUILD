@@ -29,7 +29,7 @@ _resolve_chromium_src() {
 _resolve_chromium_src
 source=(
   'LICENSE'
-  'cros-icon-theme::git+https://github.com/neo-lacros/cros-icon-theme.git#tag=v${pkgver}'
+  "cros-icon-theme::git+https://github.com/neo-lacros/cros-icon-theme.git#tag=v${pkgver}"
 )
 sha256sums=(
   'a6a03dff45a0e9613cd1c43475acf8ffda1be00624b3ee9fdb7d96a810daa653'

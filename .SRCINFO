@@ -13,7 +13,7 @@ pkgbase = cros-icon-theme
 	options = !strip
 	options = !debug
 	source = LICENSE
-	source = cros-icon-theme::git+https://github.com/neo-lacros/cros-icon-theme.git#tag=v${pkgver}
+	source = cros-icon-theme::git+https://github.com/neo-lacros/cros-icon-theme.git#tag=v0.1.0
 	source = chromium-src::git+https://chromium.googlesource.com/chromium/src.git#branch=main
 	sha256sums = a6a03dff45a0e9613cd1c43475acf8ffda1be00624b3ee9fdb7d96a810daa653
 	sha256sums = SKIP
