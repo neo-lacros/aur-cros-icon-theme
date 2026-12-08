@@ -1,0 +1,14 @@
+post_install() {
+  post_upgrade
+}
+
+post_upgrade() {
+  rm -rf /usr/share/icons/CrosIcons /usr/share/icons/CrosIcons-Dark
+  tar -xf /usr/share/cros-icon-theme/theme.tar.zst -C /usr/share/icons
+  gtk-update-icon-cache -q -t -f /usr/share/icons/CrosIcons 2>/dev/null || true
+  gtk-update-icon-cache -q -t -f /usr/share/icons/CrosIcons-Dark 2>/dev/null || true
+}
+
+post_remove() {
+  rm -rf /usr/share/icons/CrosIcons /usr/share/icons/CrosIcons-Dark
+}

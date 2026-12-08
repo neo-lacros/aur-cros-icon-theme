@@ -10,8 +10,9 @@ license=('BSD-3-Clause')
 depends=('hicolor-icon-theme')
 optdepends=('cros-gtk-theme: matching ChromeOS Jelly GTK 2/3/4 themes'
             'cros-qt-theme: matching ChromeOS Jelly Qt 5/6 & Kvantum themes')
-makedepends=('python' 'git')
+makedepends=('python' 'git' 'curl')
 options=('!strip' '!debug')
+install=cros-icon-theme.install
 
 _chromium_src=""
 
@@ -35,23 +36,28 @@ sha256sums=(
   'a6a03dff45a0e9613cd1c43475acf8ffda1be00624b3ee9fdb7d96a810daa653'
   'SKIP'
 )
-if [[ -z "${_chromium_src}" ]]; then
-  source+=('chromium-src::git+https://chromium.googlesource.com/chromium/src.git#branch=main')
-  sha256sums+=('SKIP')
-fi
+_cros_paths=(
+  ash/resources/vector_icons
+  ash/webui
+  chromeos/ui/vector_icons
+  ui/file_manager/file_manager/foreground/images
+)
 
 prepare() {
   _resolve_chromium_src
   [[ -n "${_chromium_src}" ]] && return 0
 
-  cd "${srcdir}/chromium-src"
-  git sparse-checkout init --cone
-  git sparse-checkout set \
-    ash/resources/vector_icons \
-    ash/webui \
-    chromeos/ui/vector_icons \
-    ui/file_manager/file_manager/foreground/images
-  git checkout --force HEAD
+  # Fetch only the icon directories from Chromium via Gitiles archives instead
+  # of cloning the whole repository (a full clone is tens of GB).
+  rm -rf "${srcdir}/chromium-src"
+  mkdir -p "${srcdir}/chromium-src"
+  local path
+  for path in "${_cros_paths[@]}"; do
+    mkdir -p "${srcdir}/chromium-src/${path}"
+    curl -fsSL --retry 3 \
+      "https://chromium.googlesource.com/chromium/src/+archive/refs/heads/main/${path}.tar.gz" \
+      | tar -xz -C "${srcdir}/chromium-src/${path}"
+  done
 }
 
 build() {
@@ -66,8 +72,9 @@ build() {
 }
 
 package() {
-  install -dm755 "${pkgdir}/usr/share/icons"
-  cp -a "${srcdir}/out/CrosIcons" "${pkgdir}/usr/share/icons/CrosIcons"
-  cp -a "${srcdir}/out/CrosIcons-Dark" "${pkgdir}/usr/share/icons/CrosIcons-Dark"
+  # The icon set has ~13k files; package it as a single payload archive so the
+  # Forgejo Arch repo db (64 KiB per-package file list limit) stays valid.
+  install -dm755 "${pkgdir}/usr/share/cros-icon-theme"
+  tar -C "${srcdir}/out" -cf - CrosIcons CrosIcons-Dark | zstd -19 -q -o "${pkgdir}/usr/share/cros-icon-theme/theme.tar.zst"
   install -Dm644 "${srcdir}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
 }
